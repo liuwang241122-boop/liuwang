@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的纪念日</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Georgia', '宋体', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 星星背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* 浮动爱心 */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 107, 107, 0.15);
+            font-size: var(--size);
+            animation: floatUp var(--duration) linear infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 主卡片 */
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 3rem 2rem;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 107, 107, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(78, 204, 163, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* 标题爱心 */
+        .title-heart {
+            font-size: 3.5rem;
+            display: inline-block;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        .title {
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        /* 日期输入区域 */
+        .date-input-area {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .date-input-area label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .date-input-wrapper {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .date-input-wrapper input[type="date"] {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .date-input-wrapper input[type="date"]:focus {
+            border-color: rgba(255, 107, 107, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .date-input-wrapper input[type="text"] {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+            width: 160px;
+        }
+
+        .date-input-wrapper input[type="text"]:focus {
+            border-color: rgba(255, 107, 107, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-save {
+            padding: 0.6rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            letter-spacing: 1px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        /* 计时器显示 */
+        .timer-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .timer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-item .number {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #fff;
+            line-height: 1;
+            background: linear-gradient(135deg, #ff6b6b, #ffa502);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-item .label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.3rem;
+            letter-spacing: 1px;
+        }
+
+        /* 纪念日名称 */
+        .anniversary-name {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .anniversary-name span {
+            color: #ff6b6b;
+        }
+
+        /* 总计 */
+        .total-info {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            line-height: 1.8;
+        }
+
+        .total-info .highlight {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: bold;
+        }
+
+        /* 分隔线装饰 */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        .divider .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+        }
+
+        /* 底部 */
+        .footer {
+            margin-top: 1.5rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .card {
+                padding: 2rem 1.2rem;
+            }
+
+            .title {
+                font-size: 1.6rem;
+            }
+
+            .timer-item .number {
+                font-size: 2rem;
+            }
+
+            .timer-display {
+                gap: 0.5rem;
+            }
+
+            .title-heart {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* 预设日期按钮 */
+        .preset-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .preset-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: rgba(255, 107, 107, 0.3);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星星背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 浮动爱心 -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- 主内容 -->
+    <div class="container">
+        <div class="card">
+            <div class="title-heart">&#10084;</div>
+            <h1 class="title">我们的纪念日</h1>
+            <p class="subtitle">从相遇的那天起，每一天都是值得纪念的日子</p>
+
+            <!-- 日期设置 -->
+            <div class="date-input-area">
+                <label>&#128197; 选择纪念日日期</label>
+                <div class="date-input-wrapper">
+                    <input type="date" id="datePicker">
+                    <input type="text" id="nameInput" placeholder="给它取个名字吧..." maxlength="20">
+                    <button class="btn-save" onclick="saveDate()">保存</button>
+                </div>
+                <div class="preset-dates">
+                    <button class="preset-btn" onclick="setPreset('2020-01-01', '新年第一天')">新年</button>
+                    <button class="preset-btn" onclick="setPreset('2024-01-01', '新的一年')">今年</button>
+                    <button class="preset-btn" onclick="setPreset('20231225', '圣诞节')">圣诞节</button>
+                </div>
+            </div>
+
+            <!-- 计时器 -->
+            <div class="timer-display">
+                <div class="timer-item">
+                    <div class="number" id="days">00</div>
+                    <div class="label">天</div>
+                </div>
+                <div class="timer-item">
+                    <div class="number" id="hours">00</div>
+                    <div class="label">时</div>
+                </div>
+                <div class="timer-item">
+                    <div class="number" id="minutes">00</div>
+                    <div class="label">分</div>
+                </div>
+                <div class="timer-item">
+                    <div class="number" id="seconds">00</div>
+                    <div class="label">秒</div>
+                </div>
+            </div>
+
+            <div class="anniversary-name" id="anniversaryName">&#10084; <span id="nameDisplay">我们的纪念日</span> &#10084;</div>
+
+            <div class="divider">
+                <span class="line"></span>
+                <span>&#10087;</span>
+                <span class="line"></span>
+            </div>
+
+            <div class="total-info">
+                我们已经一起走过了<br>
+                <span class="highlight" id="totalDays">0</span> 天 ·
+                <span class="highlight" id="totalHours">0</span> 小时 ·
+                <span class="highlight" id="totalMinutes">0</span> 分钟 ·
+                <span class="highlight" id="totalWeeks">0</span> 周
+            </div>
+
+            <div class="footer">
+                &#10084; 愿每一天都是纪念日 &#10084;
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === 生成星星 ===
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // === 生成浮动爱心 ===
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '&#10084;';
+                heart.style.left = Math.random() * 100 + '%';
+                const size = Math.random() * 20 + 14;
+                heart.style.setProperty('--size', size + 'px');
+                heart.style.setProperty('--duration', (Math.random() * 10 + 10) + 's');
+                heart.style.setProperty('--delay', (Math.random() * 15) + 's');
+                container.appendChild(heart);
+            }
+        }
+
+        // === 计时逻辑 ===
+        let targetDate = null;
+        let timerInterval = null;
+
+        function pad(n) {
+            return n.toString().padStart(2, '0');
+        }
+
+        function updateTimer() {
+            if (!targetDate) return;
+
+            const now = new Date();
+            const diff = now - targetDate;
+
+            if (diff < 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const totalSeconds = Math.floor(diff / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = pad(hours);
+            document.getElementById('minutes').textContent = pad(minutes);
+            document.getElementById('seconds').textContent = pad(seconds);
+
+            // 总计信息
+            const totalMinutes = Math.floor(diff / 60000);
+            const totalHours = Math.floor(diff / 3600000);
+            const totalDays = Math.floor(diff / 86400000);
+            const totalWeeks = (diff / (86400000 * 7)).toFixed(1);
+
+            document.getElementById('totalDays').textContent = totalDays.toLocaleString();
+            document.getElementById('totalHours').textContent = totalHours.toLocaleString();
+            document.getElementById('totalMinutes').textContent = totalMinutes.toLocaleString();
+            document.getElementById('totalWeeks').textContent = totalWeeks;
+        }
+
+        // === 保存日期到 localStorage ===
+        function saveDate() {
+            const dateStr = document.getElementById('datePicker').value;
+            const name = document.getElementById('nameInput').value.trim() || '我们的纪念日';
+
+            if (!dateStr) {
+                alert('请先选择一个日期！');
+                return;
+            }
+
+            targetDate = new Date(dateStr + 'T00:00:00');
+            localStorage.setItem('anniversaryDate', dateStr);
+            localStorage.setItem('anniversaryName', name);
+            document.getElementById('nameDisplay').textContent = name;
+            updateTimer();
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // === 预设日期 ===
+        function setPreset(dateStr, name) {
+            document.getElementById('datePicker').value = dateStr;
+            document.getElementById('nameInput').value = name;
+        }
+
+        // === 从 localStorage 加载 ===
+        function loadSavedDate() {
+            const saved = localStorage.getItem('anniversaryDate');
+            const name = localStorage.getItem('anniversaryName') || '我们的纪念日';
+
+            if (saved) {
+                document.getElementById('datePicker').value = saved;
+                document.getElementById('nameInput').value = name;
+                document.getElementById('nameDisplay').textContent = name;
+                targetDate = new Date(saved + 'T00:00:00');
+                updateTimer();
+                timerInterval = setInterval(updateTimer, 1000);
+            } else {
+                // 默认使用去年的今天
+                const now = new Date();
+                const defaultDate = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+                const yyyy = defaultDate.getFullYear();
+                const mm = pad(defaultDate.getMonth() + 1);
+                const dd = pad(defaultDate.getDate());
+                const defaultStr = yyyy + '-' + mm + '-' + dd;
+                document.getElementById('datePicker').value = defaultStr;
+                document.getElementById('nameInput').value = '我们的纪念日';
+            }
+        }
+
+        // === 初始化 ===
+        createStars();
+        createFloatingHearts();
+        loadSavedDate();
+    </script>
+</body>
+</html>
